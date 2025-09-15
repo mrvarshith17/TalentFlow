@@ -1,205 +1,106 @@
-# TalentFlow — A Mini Hiring Platform
+# TalentFlow
 
----
-## Deployment
-Deployed App:
-https://majestic-trifle-2d5cf3.netlify.app/
+A front‑end mini hiring platform built with React + Vite + Tailwind. It simulates a backend via MSW and persists data in IndexedDB. Includes Jobs, Candidates, and an Assessment Builder with numbered questions, validation, and conditional visibility (Always visible or If Qx = value).
 
----
-## Project overview
-A frontend-only React application implementing a mini hiring platform with Jobs, Candidates, and Assessments. The app uses a simulated local API (MSW/Mirage) and IndexedDB for persistence as per the project specification.
+## Live Demo
+- Production: https://majestic-trifle-2d5cf3.netlify.app/
 
----
-## Detected project details
-- Framework: Next.js
-- package.json: `package.json`
+## Setup (VS Code)
+Prerequisites: Node 18+ and pnpm.
 
-### Scripts (from package.json)
-- `dev`: `vite`
-- `build`: `npm run build:client && npm run build:server`
-- `build:client`: `vite build`
-- `build:server`: `vite build --config vite.config.server.ts`
-- `start`: `node dist/server/node-build.mjs`
-- `test`: `vitest --run`
-- `format.fix`: `prettier --write .`
-- `typecheck`: `tsc`
-
-### Top dependencies
-- dotenv: ^17.2.1
-- express: ^5.1.0
-- zod: ^3.25.76
-
----
-## Project structure (auto-detected)
-- .builder
-- .dockerignore
-- .env
-- .gitignore
-- .npmrc
-- .prettierrc
-- AGENTS.md
-- README.md
-- client
-- components.json
-- index.html
-- netlify
-- netlify.toml
-- package.json
-- pnpm-lock.yaml
-- postcss.config.js
-- public
-- server
-- shared
-- tailwind.config.ts
-- tsconfig.json
-- vite.config.server.ts
-- vite.config.ts
-
-(For full file list, see the extracted project files.)
-
----
-## Local setup (run locally)
-Requirements: Node.js (>=16) and a package manager (npm/Yarn/pnpm).
+1) Open the project folder in VS Code
+2) Install deps
 ```bash
-# clone your repo and cd into the project
-# (assuming you already have the repo locally)
-cd path/to/project
-
-# install dependencies
-npm install
-
-# start dev server
-npm run dev
+pnpm install
 ```
-Build & preview:
+3) Start dev server (Vite + Express)
 ```bash
-npm run build
-npm run serve   # or `npx serve dist` / `npm run preview`
+pnpm dev
+```
+4) Visit http://localhost:8080 and log in
+- Email: admin@talentflow.dev
+- Password: admin123
+
+Build/preview production locally:
+```bash
+pnpm build
+pnpm start
 ```
 
----
-## Architecture & data layer
-Key points:
-- SPA with route-based sections for jobs, candidates, and assessments.
-- Simulated API layer (MSW or Mirage) that proxies writes to IndexedDB (Dexie or localForage recommended).
-- Virtualized candidate lists and optimistic updates for drag-and-drop flows.
+## Architecture
+- Frontend
+  - React 18 + TypeScript, Vite build (outDir: `dist/spa`, dev port 8080)
+  - UI: Tailwind + shadcn/ui
+  - Routing: React Router (client/App.tsx)
+  - Data: TanStack Query for async/cache, Zod for validation helpers
+- Mocked Backend & Persistence
+  - MSW (client/mocks/*) intercepts requests and writes through to IndexedDB (client/lib/idb.ts)
+  - Seed data on first run (client/lib/seed.ts)
+- Dev server
+  - Vite plugin mounts an Express app (server/index.ts via `createServer`) during `pnpm dev`
+- Netlify production
+  - `netlify/functions/api.ts` wraps Express with serverless-http
+  - `netlify.toml` builds SPA (`npm run build:client`) and serves from `dist/spa`, proxies `/api/*` to the function
 
----
-## Known issues & TODOs (as observed in the project files)
-- Review any TODO comments in source files for context-specific improvements.
-- Ensure IndexedDB seeding runs on first load to prevent empty state.
-- Improve keyboard accessibility for drag-and-drop.
+### Key Features
+- Jobs board: pagination, filters, create/edit, archive/unarchive, DnD reorder with optimistic updates + rollback
+- Candidates: virtualized list, kanban board, timeline/notes
+- Assessments (client/pages/Assessments.tsx)
+  - Sections with questions typed as a discriminated union
+  - Numbered questions (Q1, Q2, …) displayed in Builder and Live Preview
+  - Validation: required, max length, numeric min/max
+  - Conditional logic: "Always visible" or "If" → pick previous question number and value/option; only earlier questions are offered (prevents cycles)
 
----
-## Testing & notes
-- Unit tests: check `package.json` for test scripts.
-- MSW makes it easier to test network error states and latency.
+## Technical Decisions
+- pnpm for speed and lockfile determinism
+- MSW + IndexedDB for fully local, repeatable demo data without a real backend
+- React Query for cache, retries, and optimistic UX (notably job reorder)
+- Discriminated union for Question types for strong typing and safe rendering
+- Limiting conditions to equals and to previous questions avoids circular dependencies and keeps runtime logic simple and predictable
+- Vite dev server port 8080 and fs.allow of project root to avoid Windows allow‑list issues
 
----
-## How I deployed
-- Deployed to Netlify (link above). Build command typically `npm run build` and publish the `dist` or `.output` folder depending on framework.
+## Project Layout (high level)
+- client/
+  - pages/: routes like Index, Jobs, Candidates, Assessments
+  - features/: domain UIs (e.g., jobs board)
+  - api/: fakeApi.ts (talks to MSW/IDB)
+  - lib/: auth, idb, seed, utils
+  - mocks/: MSW handlers/browser startup
+  - components/ui/: shadcn/ui primitives
+- server/: Express app (mounted in dev, wrapped for Netlify function)
+- shared/: shared types/utilities
 
----
-## Full file list (top 200 entries)
-1. .dockerignore
-2. .env
-3. .gitignore
-4. .npmrc
-5. .prettierrc
-6. AGENTS.md
-7. README.md
-8. components.json
-9. index.html
-10. netlify.toml
-11. package.json
-12. pnpm-lock.yaml
-13. postcss.config.js
-14. tailwind.config.ts
-15. tsconfig.json
-16. vite.config.server.ts
-17. vite.config.ts
-18. .builder/rules/deploy-app.mdc
-19. .builder/rules/organize-ui.mdc
-20. client/App.tsx
-21. client/global.css
-22. client/vite-env.d.ts
-23. client/api/fakeApi.ts
-24. client/components/ui/accordion.tsx
-25. client/components/ui/alert-dialog.tsx
-26. client/components/ui/alert.tsx
-27. client/components/ui/aspect-ratio.tsx
-28. client/components/ui/avatar.tsx
-29. client/components/ui/badge.tsx
-30. client/components/ui/breadcrumb.tsx
-31. client/components/ui/button.tsx
-32. client/components/ui/calendar.tsx
-33. client/components/ui/card.tsx
-34. client/components/ui/carousel.tsx
-35. client/components/ui/chart.tsx
-36. client/components/ui/checkbox.tsx
-37. client/components/ui/collapsible.tsx
-38. client/components/ui/command.tsx
-39. client/components/ui/context-menu.tsx
-40. client/components/ui/dialog.tsx
-41. client/components/ui/drawer.tsx
-42. client/components/ui/dropdown-menu.tsx
-43. client/components/ui/form.tsx
-44. client/components/ui/hover-card.tsx
-45. client/components/ui/input-otp.tsx
-46. client/components/ui/input.tsx
-47. client/components/ui/label.tsx
-48. client/components/ui/menubar.tsx
-49. client/components/ui/navigation-menu.tsx
-50. client/components/ui/pagination.tsx
-51. client/components/ui/popover.tsx
-52. client/components/ui/progress.tsx
-53. client/components/ui/radio-group.tsx
-54. client/components/ui/resizable.tsx
-55. client/components/ui/scroll-area.tsx
-56. client/components/ui/select.tsx
-57. client/components/ui/separator.tsx
-58. client/components/ui/sheet.tsx
-59. client/components/ui/sidebar.tsx
-60. client/components/ui/skeleton.tsx
-61. client/components/ui/slider.tsx
-62. client/components/ui/sonner.tsx
-63. client/components/ui/switch.tsx
-64. client/components/ui/table.tsx
-65. client/components/ui/tabs.tsx
-66. client/components/ui/textarea.tsx
-67. client/components/ui/toast.tsx
-68. client/components/ui/toaster.tsx
-69. client/components/ui/toggle-group.tsx
-70. client/components/ui/toggle.tsx
-71. client/components/ui/tooltip.tsx
-72. client/components/ui/use-toast.ts
-73. client/features/jobs/JobsBoard.tsx
-74. client/hooks/use-mobile.tsx
-75. client/hooks/use-toast.ts
-76. client/lib/auth.tsx
-77. client/lib/idb.ts
-78. client/lib/seed.ts
-79. client/lib/strings.ts
-80. client/lib/utils.spec.ts
-81. client/lib/utils.ts
-82. client/mocks/browser.ts
-83. client/mocks/handlers.ts
-84. client/pages/Assessments.tsx
-85. client/pages/Auth.tsx
-86. client/pages/CandidateProfile.tsx
-87. client/pages/Candidates.tsx
-88. client/pages/CandidatesBoard.tsx
-89. client/pages/Index.tsx
-90. client/pages/JobDetail.tsx
-91. client/pages/Jobs.tsx
-92. client/pages/NotFound.tsx
-93. netlify/functions/api.ts
-94. public/favicon.ico
-95. public/placeholder.svg
-96. public/robots.txt
-97. server/index.ts
-98. server/node-build.ts
-99. server/routes/demo.ts
-100. shared/api.ts
+## Deployments
+### Netlify (pre‑configured)
+- Connect repo to Netlify or use the MCP integration
+- Build command: `npm run build:client`
+- Publish directory: `dist/spa`
+- Functions: `netlify/functions`
+- Redirect: `/api/*` → serverless function
 
----
+### Vercel (optional)
+- Install: `pnpm install`
+- Build Command: `pnpm build`
+- Output Directory: `dist/spa`
+
+## Known Issues & Troubleshooting
+- 403 Restricted (Vite fs allow‑list)
+  - Cause: opening `index.html` directly or path outside allowed roots on Windows
+  - Fix: run `pnpm dev` and open http://localhost:8080. The config also allows project root via `server.fs.allow = ["./", "./client", "./shared"]`.
+- "Query data cannot be undefined"
+  - Ensure query functions return a value (use `null` instead of `undefined` when not found). Fake API handlers follow this rule.
+- MSW not active
+  - MSW starts in the browser; ensure the app loads from the dev server or deployed site (not from filesystem). Clear site data if seed didn’t run.
+
+## Testing & Quality
+- Unit tests: `pnpm test` (vitest)
+- Type safety: `pnpm typecheck`
+- Formatting: `pnpm format.fix`
+
+## Security & Privacy
+- Demo‑only auth stored in localStorage; do not use in production
+- No secrets required; avoid committing any environment variables
+
+## Accessibility & Performance
+- Keyboard‑friendly controls, color‑contrast via Tailwind theme
+- Lazy data loading via React Query; virtualized lists for large datasets
